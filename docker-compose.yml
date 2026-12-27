@@ -1,0 +1,29 @@
+# Production: `docker compose up -d` on the server. Development: docker-compose.dev.yml (`make dev`).
+services:
+  app:
+    image: ghcr.io/helbender/${APP_NAME:-web-starter}:${APP_TAG:-latest}
+    build: .
+    restart: unless-stopped
+    ports: ["${PORT:-5000}:5000"]
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@db:5432/app
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # No published port: only the app container reaches the database
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes: [db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  db_data:

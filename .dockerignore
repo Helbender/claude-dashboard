@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.db
+**/.env
+.git
+**/.claude
+.playwright*
+graphify-out
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache

@@ -1,0 +1,60 @@
+# Development stack with hot reload: `make dev` (or `docker compose -f docker-compose.dev.yml up`).
+# Source is bind-mounted; dependencies live in named volumes so they never clash with the host's.
+# App on http://localhost:5173, API on http://localhost:5000 (docs at /api/docs).
+# Ports taken on the host? FRONTEND_PORT=5174 API_PORT=5001 make dev
+services:
+  db:
+    image: postgres:17-alpine
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    volumes: [db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+    working_dir: /app/backend
+    command: >
+      sh -c "uv sync --frozen
+      && uv run alembic upgrade head
+      && uv run fastapi dev --host 0.0.0.0 --port 5000"
+    ports: ["${API_PORT:-5000}:5000"]
+    environment:
+      DATABASE_URL: postgresql://app:app@db:5432/app
+      UV_PROJECT_ENVIRONMENT: /venv
+      UV_LINK_MODE: copy
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - .:/app
+      - backend_venv:/venv
+      - uv_cache:/root/.cache/uv
+    depends_on:
+      db: { condition: service_healthy }
+
+  frontend:
+    image: node:24-alpine
+    working_dir: /app/frontend
+    command: >
+      sh -c "npm install -g --silent \"$$(node -p 'require(\"./package.json\").packageManager')\"
+      && pnpm install --frozen-lockfile --store-dir /pnpm-store
+      && pnpm dev --host 0.0.0.0"
+    ports: ["${FRONTEND_PORT:-5173}:5173"]
+    environment:
+      API_PROXY_TARGET: http://backend:5000
+    volumes:
+      - .:/app
+      - frontend_node_modules:/app/frontend/node_modules
+      - pnpm_store:/pnpm-store
+    depends_on: [backend]
+
+volumes:
+  db_data:
+  backend_venv:
+  uv_cache:
+  frontend_node_modules:
+  pnpm_store:

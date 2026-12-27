@@ -1,0 +1,6 @@
+{
+  "$comment": "Gzipped size limits in kB for the production build, checked by `pnpm size` after `pnpm build`. Set just above the current sizes: raise one only on purpose, and say why in the commit.",
+  "entry": 195,
+  "chunk": 50,
+  "total": 250
+}

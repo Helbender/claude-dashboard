@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # release.yml runs this before publishing an image
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Called from release.yml the caller's ref is shared: keep that run in its own group
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Supersede outdated PR runs; every push to main gets a full run
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: backend } }
+    services:
+      db:
+        image: postgres:17-alpine
+        env: { POSTGRES_DB: app, POSTGRES_USER: app, POSTGRES_PASSWORD: app }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U app" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://app:app@localhost:5432/app
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      # setup-uv publishes no major tag (v10): pin the full version
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { enable-cache: true }
+      - run: uv sync --frozen
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy app tests
+      - name: Migrations match the models
+        run: uv run alembic upgrade head && uv run alembic check
+      - run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      # Version comes from "packageManager" in frontend/package.json
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
+          cache: true
+          cache_dependency_path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm size
+
+  # Builds the release image (not pushed) and smoke-tests it, like `make image-run`
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:17-alpine
+        env: { POSTGRES_DB: app, POSTGRES_USER: app, POSTGRES_PASSWORD: app }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U app" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: app:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test
+        run: |
+          docker run -d --name app --network host \
+            -e DATABASE_URL=postgresql://app:app@localhost:5432/app \
+            -e SECRET_KEY=ci-smoke-test app:ci
+          for _ in $(seq 30); do
+            curl -fsS localhost:5000/api/health && break
+            sleep 1
+          done
+          curl -fsS localhost:5000/api/health
+          # The SPA fallback answers browser navigations only (Accept: text/html)
+          curl -fsS -o /dev/null -H 'Accept: text/html' localhost:5000/some/client/route
+      - name: Container logs
+        if: always()
+        run: docker logs app || true
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks lists the PR's commits
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: gitleaks/gitleaks-action@v3
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: pip-audit
+        working-directory: backend
+        run: uv export --frozen --no-dev --no-emit-project > req.txt && uvx pip-audit -r req.txt --disable-pip
+      - uses: pnpm/action-setup@v6
+        with: { package_json_file: frontend/package.json }
+      - name: pnpm audit
+        working-directory: frontend
+        run: pnpm audit --audit-level high

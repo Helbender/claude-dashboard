@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.db
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Tools
+.playwright/
+.playwright-cli/
+graphify-out/
+.claude/settings.local.json
+.claude/worktrees/
+.impeccable/config.local.json
+
+# Misc
+*.log
+*.local
