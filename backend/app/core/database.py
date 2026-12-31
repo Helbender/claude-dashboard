@@ -22,7 +22,13 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-engine = create_async_engine(settings.database_url, pool_pre_ping=True)
+engine = create_async_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    # Seconds, per address. On Windows, connecting while Postgres is down hangs instead of failing:
+    # with psycopg's default of 130, a few requests use up the pool
+    connect_args={"connect_timeout": 3},
+)
 SessionFactory = async_sessionmaker(engine, expire_on_commit=False)
 
 
