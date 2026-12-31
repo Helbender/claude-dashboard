@@ -1,13 +1,8 @@
-"use client";
-
 import { ChakraProvider } from "@chakra-ui/react";
+import type { ReactNode } from "react";
 import { system } from "@/theme";
-import { ColorModeProvider, type ColorModeProviderProps } from "./color-mode";
 
-export function Provider(props: ColorModeProviderProps) {
-  return (
-    <ChakraProvider value={system}>
-      <ColorModeProvider {...props} />
-    </ChakraProvider>
-  );
+/** Always dark: index.html sets the `dark` class Chakra looks for. */
+export function Provider({ children }: { children: ReactNode }) {
+  return <ChakraProvider value={system}>{children}</ChakraProvider>;
 }

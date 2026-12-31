@@ -54,4 +54,5 @@ async def run_async_migrations() -> None:
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    asyncio.run(run_async_migrations())
+    # psycopg async needs a selector loop; Windows defaults to the proactor one
+    asyncio.run(run_async_migrations(), loop_factory=asyncio.SelectorEventLoop)

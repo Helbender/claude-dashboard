@@ -21,10 +21,283 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["events-list_events"];
+        put?: never;
+        /** Create Event */
+        post: operations["events-create_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sessions */
+        get: operations["events-list_sessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Session */
+        get: operations["events-get_session"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Stats */
+        get: operations["events-get_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inventory
+         * @description Of a project, or of one session: its project's items, with only its own uses.
+         */
+        get: operations["inventory-get_inventory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory/memory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Memory
+         * @description The user's memory and, with `cwd`, the project's.
+         */
+        get: operations["inventory-get_memory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/changes/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Changes
+         * @description Uncommitted changes in the session's folder, whoever made them.
+         */
+        get: operations["changes-get_changes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/terminal/dirs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Dirs */
+        get: operations["terminal-list_dirs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/terminal/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Session
+         * @description Runs `claude` in an allowed folder, in a new session.
+         */
+        post: operations["terminal-start_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/terminal/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Terminal */
+        get: operations["terminal-get_terminal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/terminal/sessions/{session_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Session */
+        post: operations["terminal-resume_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/terminal/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Terminal Ticket */
+        post: operations["terminal-create_terminal_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Changes
+         * @description What differs from the last commit in a session's folder.
+         */
+        Changes: {
+            /** Is Repository */
+            is_repository: boolean;
+            /** Files */
+            files: components["schemas"]["FileChange"][];
+            /** Untracked */
+            untracked: string[];
+        };
+        /** EventRead */
+        EventRead: {
+            /** Id */
+            id: number;
+            /** Session Id */
+            session_id: string;
+            /** Type */
+            type: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Tool Name */
+            tool_name: string | null;
+            /** Tool Use Id */
+            tool_use_id: string | null;
+            /** Agent Id */
+            agent_id: string | null;
+            /** Agent Type */
+            agent_type: string | null;
+            /** Item */
+            item: string | null;
+            /** Summary */
+            summary: string | null;
+        };
+        /** FileChange */
+        FileChange: {
+            /** Path */
+            path: string;
+            /** Added */
+            added: number | null;
+            /** Removed */
+            removed: number | null;
+            /** Patch */
+            patch: string;
+            /** Is Patch Cut */
+            is_patch_cut: boolean;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** Health */
         Health: {
             /**
@@ -32,6 +305,279 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * HookEvent
+         * @description What Claude Code sends to a hook. Unknown fields (tool output included) are dropped.
+         */
+        HookEvent: {
+            /** Session Id */
+            session_id: string;
+            /** Hook Event Name */
+            hook_event_name: string;
+            /** Cwd */
+            cwd: string;
+            /** Transcript Path */
+            transcript_path?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Session Title */
+            session_title?: string | null;
+            /** Prompt */
+            prompt?: string | null;
+            /** Command Name */
+            command_name?: string | null;
+            /** Tool Name */
+            tool_name?: string | null;
+            /** Tool Input */
+            tool_input?: {
+                [key: string]: unknown;
+            } | null;
+            /** Tool Use Id */
+            tool_use_id?: string | null;
+            /** Agent Id */
+            agent_id?: string | null;
+            /** Agent Type */
+            agent_type?: string | null;
+            /** Error */
+            error?: string | null;
+        };
+        /** Inventory */
+        Inventory: {
+            /** Plugins */
+            plugins: components["schemas"]["PluginRead"][];
+            /** Items */
+            items: components["schemas"]["InventoryItem"][];
+        };
+        /** InventoryItem */
+        InventoryItem: {
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "skill" | "command" | "agent";
+            /** Source */
+            source: string;
+            /** Description */
+            description: string | null;
+            /**
+             * Uses
+             * @default 0
+             */
+            uses: number;
+            /** Last Used At */
+            last_used_at?: string | null;
+            /**
+             * In Use
+             * @default false
+             */
+            in_use: boolean;
+        };
+        /** MemoryFile */
+        MemoryFile: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "project" | "claude" | "user";
+            /** Path */
+            path: string;
+            /** Text */
+            text: string;
+            /** Is Cut */
+            is_cut: boolean;
+        };
+        /** PluginRead */
+        PluginRead: {
+            /** Name */
+            name: string;
+            /** Version */
+            version: string | null;
+            /** Is Enabled */
+            is_enabled: boolean;
+            /**
+             * Uses
+             * @default 0
+             */
+            uses: number;
+        };
+        /** ProjectStats */
+        ProjectStats: {
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Prompts */
+            prompts: number;
+            /** Tool Calls */
+            tool_calls: number;
+            /** Tool Errors */
+            tool_errors: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Cache Read Tokens */
+            cache_read_tokens: number;
+            /** Cache Write Tokens */
+            cache_write_tokens: number;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Cwd */
+            cwd: string;
+            /** Sessions */
+            sessions: number;
+        };
+        /** SessionDetail */
+        SessionDetail: {
+            session: components["schemas"]["SessionRead"];
+            stats: components["schemas"]["SessionStats"];
+            /** Tools */
+            tools: components["schemas"]["ToolStats"][];
+        };
+        /** SessionRead */
+        SessionRead: {
+            /** Id */
+            id: string;
+            /** Cwd */
+            cwd: string;
+            /** Title */
+            title: string | null;
+            /** Model */
+            model: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Last Event At
+             * Format: date-time
+             */
+            last_event_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Working */
+            is_working: boolean;
+            /**
+             * Has Terminal
+             * @default false
+             */
+            has_terminal: boolean;
+            /**
+             * Needs Answer
+             * @default false
+             */
+            needs_answer: boolean;
+            activity?: components["schemas"]["EventRead"] | null;
+        };
+        /** SessionStats */
+        SessionStats: {
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Prompts */
+            prompts: number;
+            /** Tool Calls */
+            tool_calls: number;
+            /** Tool Errors */
+            tool_errors: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Cache Read Tokens */
+            cache_read_tokens: number;
+            /** Cache Write Tokens */
+            cache_write_tokens: number;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Id */
+            id: string;
+            /** Cwd */
+            cwd: string;
+            /** Model */
+            model: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Context Tokens */
+            context_tokens: number | null;
+        };
+        /** Stats */
+        Stats: {
+            /** Retention Days */
+            retention_days: number;
+            /** Projects */
+            projects: components["schemas"]["ProjectStats"][];
+            /** Sessions */
+            sessions: components["schemas"]["SessionStats"][];
+            /** Tools */
+            tools: components["schemas"]["ToolStats"][];
+        };
+        /** TerminalRead */
+        TerminalRead: {
+            /** Session Id */
+            session_id: string;
+            /** Cwd */
+            cwd: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "ended" | "elsewhere" | "not_allowed";
+        };
+        /** TerminalResume */
+        TerminalResume: {
+            /**
+             * Force
+             * @default false
+             */
+            force: boolean;
+        };
+        /** TerminalStart */
+        TerminalStart: {
+            /** Cwd */
+            cwd: string;
+            /**
+             * Prompt
+             * @default
+             */
+            prompt: string;
+            /** Agent */
+            agent?: string | null;
+        };
+        /** Ticket */
+        Ticket: {
+            /** Ticket */
+            ticket: string;
+        };
+        /** ToolStats */
+        ToolStats: {
+            /** Name */
+            name: string;
+            /** Calls */
+            calls: number;
+            /** Errors */
+            errors: number;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -58,6 +604,398 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    "events-list_events": {
+        parameters: {
+            query?: {
+                session_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "events-create_event": {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dashboard-terminal"?: string;
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HookEvent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "events-list_sessions": {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "events-get_session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "events-get_stats": {
+        parameters: {
+            query?: {
+                cwd?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Stats"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "inventory-get_inventory": {
+        parameters: {
+            query?: {
+                cwd?: string | null;
+                session_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inventory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "inventory-get_memory": {
+        parameters: {
+            query?: {
+                cwd?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryFile"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "changes-get_changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Changes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "terminal-list_dirs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    "terminal-start_session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TerminalStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "terminal-get_terminal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "terminal-resume_session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TerminalResume"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    "terminal-create_terminal_ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ticket"];
                 };
             };
         };

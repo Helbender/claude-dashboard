@@ -6,7 +6,10 @@ dependencies = [
     "alembic>=1.20.1",
     "fastapi[standard]>=0.168.4",
     "psycopg[binary]>=3.3.5",
+    "ptyprocess>=0.7 ; sys_platform != 'win32'",
     "pydantic-settings>=2.16.4",
+    "pywinpty>=2 ; sys_platform == 'win32'",
+    "pyyaml>=6.0.5",
     "sqlalchemy[asyncio]>=2.1.10",
 ]
 

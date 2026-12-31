@@ -14,6 +14,12 @@ export default defineConfig({
   },
   server: {
     // In docker-compose.dev.yml the API is another container: API_PROXY_TARGET=http://backend:5000
-    proxy: { "/api": process.env.API_PROXY_TARGET ?? "http://localhost:5000" },
+    proxy: {
+      "/api": {
+        target: process.env.API_PROXY_TARGET ?? "http://127.0.0.1:5000",
+        changeOrigin: true,
+        ws: true,
+      },
+    },
   },
 });

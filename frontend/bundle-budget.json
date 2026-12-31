@@ -1,6 +1,6 @@
 {
-  "$comment": "Gzipped size limits in kB for the production build, checked by `pnpm size` after `pnpm build`. Set just above the current sizes: raise one only on purpose, and say why in the commit.",
+  "$comment": "Gzipped size limits in kB for the production build, checked by `pnpm size` after `pnpm build`. Set just above the current sizes: raise one only on purpose, and say why in the commit. The chunk limit is set by xterm (83 kB), loaded only when the terminal opens.",
   "entry": 195,
-  "chunk": 50,
-  "total": 250
+  "chunk": 85,
+  "total": 313
 }

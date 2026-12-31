@@ -9,6 +9,9 @@ export class ApiError extends Error {
   }
 }
 
+export const isNotFound = (error: unknown) =>
+  error instanceof ApiError && error.status === 404;
+
 export async function http<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${env.apiUrl}${path}`, {
     ...init,

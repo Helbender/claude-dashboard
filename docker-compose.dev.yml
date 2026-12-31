@@ -1,11 +1,13 @@
 # Development stack with hot reload: `make dev` (or `docker compose -f docker-compose.dev.yml up`).
 # Source is bind-mounted; dependencies live in named volumes so they never clash with the host's.
 # App on http://localhost:5173, API on http://localhost:5000 (docs at /api/docs).
+# Published on loopback only: the recorded sessions are private. Both addresses, because on
+# Windows "localhost" tries ::1 first and hangs if nothing answers there.
 # Ports taken on the host? FRONTEND_PORT=5174 API_PORT=5001 make dev
 services:
   db:
     image: postgres:17-alpine
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432", "[::1]:5432:5432"]
     environment:
       POSTGRES_DB: app
       POSTGRES_USER: app
@@ -23,9 +25,11 @@ services:
       sh -c "uv sync --frozen
       && uv run alembic upgrade head
       && uv run fastapi dev --host 0.0.0.0 --port 5000"
-    ports: ["${API_PORT:-5000}:5000"]
+    ports: ["127.0.0.1:${API_PORT:-5000}:5000", "[::1]:${API_PORT:-5000}:5000"]
     environment:
       DATABASE_URL: postgresql://app:app@db:5432/app
+      # The frontend container reaches the API as "backend"
+      ALLOWED_HOSTS: '["localhost","127.0.0.1","backend"]'
       UV_PROJECT_ENVIRONMENT: /venv
       UV_LINK_MODE: copy
       PYTHONDONTWRITEBYTECODE: "1"
@@ -43,7 +47,7 @@ services:
       sh -c "npm install -g --silent \"$$(node -p 'require(\"./package.json\").packageManager')\"
       && pnpm install --frozen-lockfile --store-dir /pnpm-store
       && pnpm dev --host 0.0.0.0"
-    ports: ["${FRONTEND_PORT:-5173}:5173"]
+    ports: ["127.0.0.1:${FRONTEND_PORT:-5173}:5173", "[::1]:${FRONTEND_PORT:-5173}:5173"]
     environment:
       API_PROXY_TARGET: http://backend:5000
     volumes:

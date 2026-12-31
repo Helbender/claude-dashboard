@@ -1,7 +1,14 @@
 # Project guidelines
 
 Web app template: React SPA + FastAPI API, deployed as one Docker image.
-Replace this line with what the project is once you know it.
+
+## O projeto
+Dashboard local e interativo para acompanhar o Claude Code a trabalhar num projeto: estatísticas de sessão, comandos, skills e plugins (os que existem e quando são usados) e um terminal com o `claude`, tudo no mesmo ecrã.
+
+- Uso pessoal, só em `127.0.0.1`. Nunca publicar: o terminal dá acesso à máquina.
+- A API e o frontend correm no host (`make serve`, `make web`), não em Docker, para acederem a `~/.claude`, às pastas dos projetos e ao `claude`.
+- Tema sempre escuro, com laranja como cor principal (tokens `brand`).
+- Lê o `plan.md`, trabalha só na fase atual e atualiza-o no fim.
 
 - **Frontend** (`frontend/`): React 19, Vite, TypeScript, TanStack Router + Query, Chakra UI v3. Rules: `frontend/CLAUDE.md`
 - **Backend** (`backend/`): Python 3.13, FastAPI, Pydantic, SQLAlchemy 2 (async), Alembic, PostgreSQL. Rules: `backend/CLAUDE.md`
@@ -15,6 +22,8 @@ The `Makefile` wraps the usual commands (`make` lists them):
 make dev                      # db + API + frontend in Docker, hot reload (docker-compose.dev.yml)
 make setup                    # first run: .env, dependencies, Postgres, migrations (host)
 make api                      # API on :5000, docs at /api/docs
+make serve                    # API without reload: terminals survive backend edits
+make hooks                    # send Claude Code events here (edits ~/.claude/settings.json)
 make web                      # app on :5173, proxies /api
 make migration m="..."        # autogenerate a migration from model changes
 make gen-api                  # regenerate frontend API types (API running)

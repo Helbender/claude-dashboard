@@ -19,7 +19,7 @@ FROM python:3.13-slim
 RUN useradd --system --no-create-home app
 WORKDIR /app
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 \
-    ENVIRONMENT=production STATIC_DIR=/app/static WEB_CONCURRENCY=2
+    ENVIRONMENT=production STATIC_DIR=/app/static WEB_CONCURRENCY=1
 COPY --from=backend /app/.venv ./.venv
 # pyproject.toml holds the `fastapi run` entrypoint ([tool.fastapi])
 COPY backend/pyproject.toml backend/alembic.ini ./

@@ -1,3 +1,5 @@
+# Left behind when pnpm runs both on the host and in the Docker dev stack
+/.ignored_*
 # pnpm
 /migrate-from-react-router
 /react-router

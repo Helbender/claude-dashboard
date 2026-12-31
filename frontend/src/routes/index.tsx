@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { healthQuery } from "@/features/home/services";
-import { HomePage } from "@/features/home/pages/HomePage";
+import { SessionsPage } from "@/features/activity/pages/SessionsPage";
+import { sessionsQuery } from "@/features/activity/services";
+import { NewSession } from "@/features/terminal/components/NewSession";
 
-// Routes stay thin: URL, loader, and the page from features/
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(healthQuery),
-  component: HomePage,
+  loader: ({ context }) => context.queryClient.ensureQueryData(sessionsQuery),
+  component: () => <SessionsPage newSession={<NewSession />} />,
 });

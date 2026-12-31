@@ -7,7 +7,7 @@ IMAGE := $(shell echo $(notdir $(CURDIR)) | tr '[:upper:]' '[:lower:]'):local
 IMAGE_PORT ?= 5080
 
 .DEFAULT_GOAL := help
-.PHONY: help setup install dev dev-down dev-logs dev-reset db psql api web migrate migration \
+.PHONY: help setup install dev dev-down dev-logs dev-reset db psql api serve hooks hooks-remove web migrate migration \
 	gen-api test lint lint-backend lint-frontend format check check-backend check-frontend \
 	migrations-check audit update image image-run clean
 
@@ -47,6 +47,15 @@ psql: db ## Open a psql shell on the dev database
 
 api: ## Run the API on the host with reload (http://localhost:5000/api/docs)
 	$(BACKEND) uv run fastapi dev --port 5000
+
+serve: migrate ## Run the API without reload: terminals survive edits to backend/ (daily use)
+	$(BACKEND) uv run uvicorn app.main:app --port 5000 --loop asyncio:SelectorEventLoop
+
+hooks: ## Send Claude Code's events to the dashboard (edits ~/.claude/settings.json)
+	$(BACKEND) uv run python -m app.features.events.install_hooks
+
+hooks-remove: ## Remove the dashboard's hooks from ~/.claude/settings.json
+	$(BACKEND) uv run python -m app.features.events.install_hooks --remove
 
 web: ## Run the frontend on the host (http://localhost:5173)
 	$(FRONTEND) pnpm dev
